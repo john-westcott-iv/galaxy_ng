@@ -34,13 +34,12 @@ class TestUiV2UserViewSet(BaseTestCase):
             "groups": [{"id": self.pe_group.id, "name": self.pe_group.name}],
         }
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.post(self.user_url, new_user_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            "Request should be made to '/api/gateway/v1/users/'",
-            response.content.decode()
+            "Request should be made to '/api/gateway/v1/users/'", response.content.decode()
         )
 
     def test_user_create_success_when_not_connected_to_resource_server(self):
@@ -54,7 +53,7 @@ class TestUiV2UserViewSet(BaseTestCase):
             "groups": [{"id": self.pe_group.id, "name": self.pe_group.name}],
         }
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.post(self.user_url, new_user_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -65,37 +64,30 @@ class TestUiV2UserViewSet(BaseTestCase):
     def test_user_update_blocked_when_connected_to_resource_server(self):
         """Test that user update is blocked when connected to resource server"""
         # First create a user
-        user = auth_models.User.objects.create(
-            username="test_user",
-            email="original@example.com"
-        )
+        user = auth_models.User.objects.create(username="test_user", email="original@example.com")
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": True}
         self.client.force_authenticate(user=self.admin_user)
 
         update_data = {"email": "updated@example.com"}
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.patch(f"{self.user_url}{user.id}/", update_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            "Request should be made to '/api/gateway/v1/users/'",
-            response.content.decode()
+            "Request should be made to '/api/gateway/v1/users/'", response.content.decode()
         )
 
     def test_user_update_success_when_not_connected_to_resource_server(self):
         """Test that user update works when not connected to resource server"""
         # First create a user
-        user = auth_models.User.objects.create(
-            username="test_user",
-            email="original@example.com"
-        )
+        user = auth_models.User.objects.create(username="test_user", email="original@example.com")
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": False}
         self.client.force_authenticate(user=self.admin_user)
 
         update_data = {"email": "updated@example.com", "username": "test_user"}
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.patch(f"{self.user_url}{user.id}/", update_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -105,10 +97,7 @@ class TestUiV2UserViewSet(BaseTestCase):
     def test_user_put_update_blocked_when_connected_to_resource_server(self):
         """Test that user PUT update is blocked when connected to resource server"""
         # First create a user
-        user = auth_models.User.objects.create(
-            username="test_user",
-            email="original@example.com"
-        )
+        user = auth_models.User.objects.create(username="test_user", email="original@example.com")
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": True}
         self.client.force_authenticate(user=self.admin_user)
 
@@ -116,16 +105,15 @@ class TestUiV2UserViewSet(BaseTestCase):
             "username": "test_user",
             "email": "updated@example.com",
             "first_name": "Test",
-            "last_name": "User"
+            "last_name": "User",
         }
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.put(f"{self.user_url}{user.id}/", update_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            "Request should be made to '/api/gateway/v1/users/'",
-            response.content.decode()
+            "Request should be made to '/api/gateway/v1/users/'", response.content.decode()
         )
 
     def test_user_delete_blocked_when_connected_to_resource_server(self):
@@ -135,13 +123,12 @@ class TestUiV2UserViewSet(BaseTestCase):
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": True}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.delete(f"{self.user_url}{user.id}/")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            "Request should be made to '/api/gateway/v1/users/'",
-            response.content.decode()
+            "Request should be made to '/api/gateway/v1/users/'", response.content.decode()
         )
 
     def test_user_delete_success_when_not_connected_to_resource_server(self):
@@ -152,7 +139,7 @@ class TestUiV2UserViewSet(BaseTestCase):
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": False}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.delete(f"{self.user_url}{user.id}/")
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
@@ -166,7 +153,7 @@ class TestUiV2UserViewSet(BaseTestCase):
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": True}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.get(self.user_url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -175,15 +162,12 @@ class TestUiV2UserViewSet(BaseTestCase):
     def test_user_retrieve_allowed_when_connected_to_resource_server(self):
         """Test that user retrieval is allowed when connected to resource server"""
         # Create a user
-        user = auth_models.User.objects.create(
-            username="test_user",
-            email="test@example.com"
-        )
+        user = auth_models.User.objects.create(username="test_user", email="test@example.com")
 
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": True}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.get(f"{self.user_url}{user.id}/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -193,22 +177,28 @@ class TestUiV2UserViewSet(BaseTestCase):
     def test_user_serializer_fields_for_list_retrieve(self):
         """Test that user detail serializer returns expected fields for list/retrieve"""
         user = auth_models.User.objects.create(
-            username="test_user",
-            email="test@example.com",
-            first_name="Test",
-            last_name="User"
+            username="test_user", email="test@example.com", first_name="Test", last_name="User"
         )
 
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": False}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.get(f"{self.user_url}{user.id}/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         expected_fields = {
-            "id", "username", "first_name", "last_name", "email",
-            "groups", "teams", "organizations", "date_joined", "is_superuser", "resource"
+            "id",
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "groups",
+            "teams",
+            "organizations",
+            "date_joined",
+            "is_superuser",
+            "resource",
         }
         self.assertEqual(set(response.data.keys()), expected_fields)
 
@@ -221,7 +211,7 @@ class TestUiV2UserViewSet(BaseTestCase):
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": True}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             # Filter by username
             response = self.client.get(f"{self.user_url}?username=test_user1")
 
@@ -235,15 +225,14 @@ class TestUiV2UserViewSet(BaseTestCase):
         users = []
         for i in range(3):
             user = auth_models.User.objects.create(
-                username=f"test_user_{i}",
-                email=f"test{i}@example.com"
+                username=f"test_user_{i}", email=f"test{i}@example.com"
             )
             users.append(user)
 
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": False}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.get(self.user_url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -260,15 +249,14 @@ class TestUiV2UserViewSet(BaseTestCase):
         created_users = []
         for i in range(3):
             user = auth_models.User.objects.create(
-                username=f"paginate_user_{i}",
-                email=f"paginate{i}@example.com"
+                username=f"paginate_user_{i}", email=f"paginate{i}@example.com"
             )
             created_users.append(user)
 
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": False}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             # Test pagination with page_size=2
             response = self.client.get(f"{self.user_url}?page_size=2")
 
@@ -284,14 +272,14 @@ class TestUiV2UserViewSet(BaseTestCase):
 
         # Test empty username
         user_data = {"username": "", "email": "test@example.com"}
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.post(self.user_url, user_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
         # Test missing username
         user_data = {"email": "test@example.com"}
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.post(self.user_url, user_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -299,7 +287,7 @@ class TestUiV2UserViewSet(BaseTestCase):
         # Test duplicate username
         auth_models.User.objects.create(username="existing_user")
         user_data = {"username": "existing_user", "email": "test@example.com"}
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.post(self.user_url, user_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -313,9 +301,9 @@ class TestUiV2UserViewSet(BaseTestCase):
         user_data = {
             "username": "password_user",
             "email": "password@example.com",
-            "password": "secure_password123"
+            "password": "secure_password123",
         }
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.post(self.user_url, user_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -335,9 +323,9 @@ class TestUiV2UserViewSet(BaseTestCase):
         user_data = {
             "username": "group_test_user",
             "email": "group@example.com",
-            "groups": [{"id": self.pe_group.id, "name": self.pe_group.name}]
+            "groups": [{"id": self.pe_group.id, "name": self.pe_group.name}],
         }
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.post(self.user_url, user_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -346,9 +334,9 @@ class TestUiV2UserViewSet(BaseTestCase):
         user_data = {
             "username": "invalid_group_user",
             "email": "invalid@example.com",
-            "groups": [{"id": 99999, "name": "non_existent_group"}]
+            "groups": [{"id": 99999, "name": "non_existent_group"}],
         }
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             response = self.client.post(self.user_url, user_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -358,16 +346,14 @@ class TestUiV2UserViewSet(BaseTestCase):
         kwargs = {"IS_CONNECTED_TO_RESOURCE_SERVER": False}
         self.client.force_authenticate(user=self.admin_user)
 
-        with patch('galaxy_ng.app.api.ui.v2.views.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.api.ui.v2.views.settings", MockSettings(kwargs)):
             # Try to retrieve a non-existent user
             response = self.client.get(f"{self.user_url}999999/")
             self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
             # Try to update a non-existent user
             response = self.client.patch(
-                f"{self.user_url}999999/",
-                {"email": "test@example.com"},
-                format="json"
+                f"{self.user_url}999999/", {"email": "test@example.com"}, format="json"
             )
             self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
@@ -510,26 +496,26 @@ class TestUiUserViewSet(BaseTestCase):
 
     def test_user_list_standalone(self):
         kwargs = {
-            'GALAXY_DEPLOYMENT_MODE': DeploymentMode.STANDALONE.value,
+            "GALAXY_DEPLOYMENT_MODE": DeploymentMode.STANDALONE.value,
         }
-        with patch('galaxy_ng.app.access_control.access_policy.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.access_control.access_policy.settings", MockSettings(kwargs)):
             self._test_user_list(expected=status.HTTP_403_FORBIDDEN)
 
     def test_user_list_insights(self):
         kwargs = {
-            'GALAXY_DEPLOYMENT_MODE': DeploymentMode.INSIGHTS.value,
-            'RH_ENTITLEMENT_REQUIRED': 'insights',
+            "GALAXY_DEPLOYMENT_MODE": DeploymentMode.INSIGHTS.value,
+            "RH_ENTITLEMENT_REQUIRED": "insights",
         }
-        with patch('galaxy_ng.app.access_control.access_policy.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.access_control.access_policy.settings", MockSettings(kwargs)):
             self._test_user_list(expected=status.HTTP_403_FORBIDDEN)
 
     def test_user_list_community(self):
         kwargs = {
-            'GALAXY_DEPLOYMENT_MODE': DeploymentMode.STANDALONE.value,
-            'SOCIAL_AUTH_GITHUB_KEY': '1234',
-            'SOCIAL_AUTH_GITHUB_SECRET': '1234'
+            "GALAXY_DEPLOYMENT_MODE": DeploymentMode.STANDALONE.value,
+            "SOCIAL_AUTH_GITHUB_KEY": "1234",
+            "SOCIAL_AUTH_GITHUB_SECRET": "1234",
         }
-        with patch('galaxy_ng.app.access_control.access_policy.settings', MockSettings(kwargs)):
+        with patch("galaxy_ng.app.access_control.access_policy.settings", MockSettings(kwargs)):
             self._test_user_list(expected=status.HTTP_200_OK)
 
     def test_user_get(self):
@@ -562,13 +548,13 @@ class TestUiUserViewSet(BaseTestCase):
             _test_user_get(expected=status.HTTP_403_FORBIDDEN)
 
         # FIXME(jtanner): not sure why broken
-        '''
+        """
         with self.settings(GALAXY_DEPLOYMENT_MODE=DeploymentMode.INSIGHTS.value):
             _test_user_get(expected=status.HTTP_403_FORBIDDEN)
-        '''
+        """
 
         # FIXME(jtanner): broken by dab 2024.12.13
-        '''
+        """
         # community
         kwargs = {
             'GALAXY_DEPLOYMENT_MODE': DeploymentMode.STANDALONE.value,
@@ -577,7 +563,7 @@ class TestUiUserViewSet(BaseTestCase):
         }
         with self.settings(**kwargs):
             _test_user_get(expected=status.HTTP_200_OK)
-        '''
+        """
 
     def _test_create_or_update(self, method_call, url, new_user_data, crud_status, auth_user):
         self.client.force_authenticate(user=auth_user)
@@ -610,7 +596,15 @@ class TestUiUserViewSet(BaseTestCase):
 
             del new_user_data["email"]
 
+            # Include the unchanged email so the DAB pre_save signal
+            # (CVE-2026-6266) does not reject the save.  The signal
+            # allows saves when the email value has not changed.
+            new_user_data["email"] = auth_user.email
+
         response = method_call(url, new_user_data, format="json")
+
+        # Clean up email key added for signal compatibility
+        new_user_data.pop("email", None)
 
         self.assertEqual(response.status_code, crud_status)
         data = response.data
@@ -633,13 +627,13 @@ class TestUiUserViewSet(BaseTestCase):
             "groups": [{"id": self.pe_group.id, "name": self.pe_group.name}],
         }
 
-        '''
+        """
         # user create disabled in insights mode
         with self.settings(GALAXY_DEPLOYMENT_MODE=DeploymentMode.INSIGHTS.value):
             self.client.force_authenticate(user=self.admin_user)
             response = self.client.post(self.user_url, new_user_data, format="json")
             self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-        '''
+        """
 
         with self.settings(GALAXY_DEPLOYMENT_MODE=DeploymentMode.STANDALONE.value):
             # test user cannot create
@@ -668,12 +662,12 @@ class TestUiUserViewSet(BaseTestCase):
             "groups": [{"id": self.pe_group.id, "name": self.pe_group.name}],
         }
 
-        '''
+        """
         with self.settings(GALAXY_DEPLOYMENT_MODE=DeploymentMode.INSIGHTS.value):
             self._test_create_or_update(
                 self.client.put, put_url, new_user_data, status.HTTP_200_OK, self.admin_user
             )
-        '''
+        """
 
         with self.settings(GALAXY_DEPLOYMENT_MODE=DeploymentMode.STANDALONE.value):
             # test user cannot edit
@@ -815,19 +809,23 @@ class TestUiUserViewSet(BaseTestCase):
             "galaxy.change_user",
             "galaxy.add_user",
             "galaxy.add_group",
-            "galaxy.delete_group"]
+            "galaxy.delete_group",
+        ]
 
         with self.settings(GALAXY_DEPLOYMENT_MODE=DeploymentMode.STANDALONE.value):
-            self._test_create_or_update(self.client.put, self.me_url,
-                                        new_user_data, status.HTTP_200_OK, user)
+            self._test_create_or_update(
+                self.client.put, self.me_url, new_user_data, status.HTTP_200_OK, user
+            )
             client = APIClient(raise_request_exception=True)
             client.force_authenticate(user=user)
             response = self.client.get(self.me_url)
             content_admin_permissions = LOCKED_ROLES["galaxy.content_admin"]["permissions"]
             my_permissions = response.data["model_permissions"]
             for permission in my_permissions:
-                self.assertEqual(my_permissions[permission]
-                                 ["has_model_permission"], permission in content_admin_permissions)
+                self.assertEqual(
+                    my_permissions[permission]["has_model_permission"],
+                    permission in content_admin_permissions,
+                )
 
         with self.settings(GALAXY_DEPLOYMENT_MODE=DeploymentMode.INSIGHTS.value):
             self.client.force_authenticate(user=user)
